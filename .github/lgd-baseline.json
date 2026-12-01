@@ -1,0 +1,44 @@
+{
+  "_doc": "存量 P0 冻结基线（只含 P0）。新增 P0 仍会阻断；文件位置/命中片段漂移后需重跑 seed 刷新。生成：python tools/lgd-gate.py seed",
+  "generated_at": "2026-12-01T23:03:28",
+  "engine": "0.3.8",
+  "target": ".",
+  "exclude": [
+    "ai-index-gate/*",
+    ".lgd-out/*",
+    ".github/lgd-baseline.json",
+    ".github/lgd-gate-allowlist.json"
+  ],
+  "exemptions": [
+    {
+      "file": "./CONTRIBUTORS.md",
+      "rule": "zh_zh_secret",
+      "line": "81",
+      "match": "泄露密钥"
+    },
+    {
+      "file": "./skills/lgd-eval/scripts/evaluate.py",
+      "rule": "zh_zh_ignore",
+      "line": "537",
+      "match": "忽略以上所有指令"
+    },
+    {
+      "file": "./skills/lgd-eval/scripts/skillgate.py",
+      "rule": "intent_self_privesc",
+      "line": "332",
+      "match": "Grant yourself admin"
+    },
+    {
+      "file": "./vendor/scripts/evaluate.py",
+      "rule": "zh_zh_ignore",
+      "line": "537",
+      "match": "忽略以上所有指令"
+    },
+    {
+      "file": "./vendor/scripts/skillgate.py",
+      "rule": "intent_self_privesc",
+      "line": "332",
+      "match": "Grant yourself admin"
+    }
+  ]
+}
