@@ -22,10 +22,10 @@ jobs:
     name: LGD self-evaluation (skills/lgd-eval)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7.0.1  # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
       - id: lgd
-        uses: LGD-Eval/lgd-gate@main  # locked by actions.lock
+        uses: LGD-Eval/lgd-gate@d75a8252fdef903bfec1785dc04fc5426ca9f2ab  # locked by actions.lock
         with:
           path: skills/lgd-eval
           threshold: '90'
