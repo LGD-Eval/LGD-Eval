@@ -1,0 +1,9 @@
+{
+  "_doc": "扫描范围：exclude 命中即不计入。检测器自身源码目录（如 ai-index-gate）必然自伤，须排除。",
+  "exclude": [
+    "ai-index-gate/*",
+    ".lgd-out/*",
+    ".github/lgd-baseline.json",
+    ".github/lgd-gate-allowlist.json"
+  ]
+}
