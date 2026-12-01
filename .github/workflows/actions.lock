@@ -4,78 +4,37 @@
 version: 'v0.0.3'
 workflows:
     '.github/workflows/ai-index-gate.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/setup-python@v7.1.0'
-        - 'actions/upload-artifact@v7.0.2'
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
+        - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
     '.github/workflows/auto-eval.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'github/codeql-action@v3'
-        - 'lgd-eval/lgd-gate@main'
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'lgd-eval/lgd-gate@d75a8252fdef903bfec1785dc04fc5426ca9f2ab'
     '.github/workflows/codeql.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'github/codeql-action@v4.39.4'
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea'
+        - 'github/codeql-action/autobuild@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea'
+        - 'github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea'
     '.github/workflows/issue-triage.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/github-script@v9.0.0'
-    '.github/workflows/lgd-ci.yml': []
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
+    '.github/workflows/lgd-ci.yml':
+        - 'lgd-ai/lgd-ci/.github/workflows/lgd-reusable-ci.yml@1d53939f8a0bdcb65086a6184d1bdb833dc3ffab'
     '.github/workflows/pr-review.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/github-script@v9.0.0'
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
     '.github/workflows/sbom.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'anchore/sbom-action@v0.24.3'
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c'
+        - 'anchore/sbom-action/publish-sbom@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c'
     '.github/workflows/scanner-gate.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/setup-python@v7.1.0'
-        - 'actions/upload-artifact@v7.0.2'
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
+        - 'github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea'
+        - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
     '.github/workflows/sign-release.yml':
-        - 'sigstore/cosign-installer@v4.1.4'
+        - 'sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab'
     '.github/workflows/welcome-bot.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/github-script@v9.0.0'
-dependencies:
-    'actions/checkout@v7.0.1':
-        ref: 'v7.0.1'
-        commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
-        owner_id: 44036562
-        repo_id: 197814629
-    'actions/github-script@v9.0.0':
-        ref: 'v9.0.0'
-        commit: 'sha1-3a2844b7e9c422d3c10d287c895573f7108da1b3'
-        owner_id: 44036562
-        repo_id: 205262760
-    'actions/setup-python@v7.1.0':
-        ref: 'v7.1.0'
-        commit: 'sha1-6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
-        owner_id: 44036562
-        repo_id: 192625525
-    'actions/upload-artifact@v7.0.2':
-        ref: 'v7.0.2'
-        commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
-        owner_id: 44036562
-        repo_id: 192625955
-    'anchore/sbom-action@v0.24.3':
-        ref: 'v0.24.3'
-        commit: 'sha1-66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c'
-        owner_id: 16208487
-        repo_id: 399925381
-    'github/codeql-action@v3':
-        ref: 'v3'
-        commit: 'sha1-d2aacf54c2fbc910db8d7ec338fdb54ea48c692d'
-        owner_id: 9919
-        repo_id: 259445878
-    'github/codeql-action@v4.39.4':
-        ref: 'v4.39.4'
-        commit: 'sha1-1bd86f2fdb4b86187fa4059f16f31a3202acc9ea'
-        owner_id: 9919
-        repo_id: 259445878
-    'lgd-eval/lgd-gate@main':
-        ref: 'main'
-        commit: 'sha1-79b2eaad0143b03a12bdfeae09fa455b677fcf6d'
-        owner_id: 342496394
-        repo_id: 1436123021
-    'sigstore/cosign-installer@v4.1.4':
-        ref: 'v4.1.4'
-        commit: 'sha1-881c63bd87e38389154debd8331404ce7ca8a3ab'
-        owner_id: 71096353
-        repo_id: 351211695
+        - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
