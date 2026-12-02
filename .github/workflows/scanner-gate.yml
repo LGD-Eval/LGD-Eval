@@ -1,44 +1,103 @@
 name: scanner-gate
-# Skill-Audit Scanner v0.3.0 as a PR quality gate / 扫描器作为 PR 质量门
+# LGD scanner-gate v2 —— 两段式（Report + Enforce）+ 随仓钉版引擎 + 扫描范围 + 基线棘轮 + 带到期豁免
+# 依据：GitHub 安全加固指南（action 按 40 位 SHA 钉、权限最小化）／OWASP DevSecOps 安全门
+#      （unknown≠pass、门要可解释、豁免要有主有期）／Report+Enforce 两段式实践。
+# 五仓同文：LGD-Eval、evaluation-protocol、evaluation-evidence、evaluation-reports、skill-audit
+
 on:
   pull_request:
+  push:
+    branches: [ main ]        # 合并后主干也要过门，堵住"直推 main 绕过"
+  schedule:
+    - cron: '25 18 * * *'     # 每日 02:25 CST 复检主干（无人推代码时也能发现环境性回归）
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: scanner-gate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SCANNER_PATH: tools/lgd-scanner.py
+  # 随仓引擎指纹：改引擎必须同一 PR 改这一行，改不动就是篡改
+  ENGINE_SHA256: "07b47809705afa363279229244458c9df16f88a0a5468ad35b753034f22a2144"
+  ENGINE_LABEL: "lgd-scanner v0.3.8"
+
 jobs:
   scan:
+    name: scanner (report + enforce)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
-      pull-requests: write
+      security-events: write   # 仅 SARIF 上传需要；判定本身不依赖它
     steps:
-      - uses: actions/checkout@v7.0.1  # v7
-      - uses: actions/setup-python@v7.1.0  # v7
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.11'
-      - name: fetch scanner v0.3.0
-        run: curl -fsSL https://raw.githubusercontent.com/LGD-Eval/skill-audit/main/scanner.py -o scanner.py
-      - name: scanner self-test (PASS gate / 自检门禁)
-        run: python scanner.py --self-test
-      - name: scan repository (health report / 全仓体检)
-        run: python scanner.py --target . --json > /tmp/scan.json || true
-      - name: post scan summary / 体检摘要
+
+      - name: Verify vendored engine / 校验随仓引擎指纹
         run: |
-          python - <<'EOF'
-          import json
-          try:
-            d = json.load(open('/tmp/scan.json'))
-          except Exception:
-            print('scan report unavailable / 体检报告不可用'); raise SystemExit
-          s = d.get('summary', {})
-          print('findings: P0=%s P1=%s P2=%s P3=%s (raw=%s)' % (s.get('P0',0), s.get('P1',0), s.get('P2',0), s.get('P3',0), len(d.get('findings', []))))
-          for f in d.get('findings', [])[:10]:
-            print('- [%s] %s @ %s:%s (%s)' % (f['level'], f['rule'], f['file'], f['line'], f['reason']))
-          EOF
-      - name: upload scan artifact / 体检工件
-        uses: actions/upload-artifact@v7.0.2  # v7
+          set -euo pipefail
+          test -f "$SCANNER_PATH" || { echo "::error::缺少随仓引擎 $SCANNER_PATH"; exit 1; }
+          echo "$ENGINE_SHA256  $SCANNER_PATH" | sha256sum -c -
+          python "$SCANNER_PATH" --self-test
+
+      # ---- REPORT 段：只出证据，不因"有发现"而失败 ----
+      - name: Report / 体检出证
+        run: |
+          set -uo pipefail
+          python tools/lgd-gate.py report \
+            --scanner "$SCANNER_PATH" \
+            --config .github/lgd-gate.json \
+            --baseline .github/lgd-baseline.json \
+            --allowlist .github/lgd-gate-allowlist.json \
+            --outdir .lgd-out || true
+          # 本段故意不置退出码：判定统一放到 Enforce 段，避免"报告失败=没人看到证据"
+
+      - name: Upload SARIF / 上代码扫描
+        if: always()
+        continue-on-error: true          # 未开 Code Scanning 时不影响判定
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea  # v4.39.4
         with:
-          name: scanner-report
-          path: /tmp/scan.json
+          sarif_file: .lgd-out/scan.sarif
+          category: lgd-scanner
+
+      - name: Upload evidence / 上传取证包
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: scanner-evidence
+          path: |
+            .lgd-out/scan.raw.json
+            .lgd-out/gate.json
+            .lgd-out/scan.sarif
+          if-no-files-found: warn
+
+      # ---- ENFORCE 段：唯一决定红绿的地方；UNKNOWN（无 gate.json）一律红 ----
+      - name: Enforce / 阻断判定
+        run: |
+          set -euo pipefail
+          python tools/lgd-gate.py verdict --in .lgd-out/gate.json
+
+      - name: Job summary / 作业摘要
+        if: always()
+        run: |
+          {
+            echo "### scanner-gate v2"
+            echo ""
+            echo "| 项 | 值 |"
+            echo "|---|---|"
+            echo "| 引擎 | ${ENGINE_LABEL}（随仓钉版，sha256 已校验） |"
+            echo "| 触发 | ${GITHUB_EVENT_NAME} @ ${GITHUB_SHA:0:12} |"
+            echo "| 口径 | 上下文感知；新增 P0 阻断，存量 P0 走基线，例外走带到期台账 |"
+            echo "| 证据 | 附件 scanner-evidence（scan.raw.json / gate.json / scan.sarif） |"
+          } >> "$GITHUB_STEP_SUMMARY"
