@@ -18,7 +18,7 @@ jobs:
     name: cosign keyless sign
     runs-on: ubuntu-latest
     steps:
-      - uses: sigstore/cosign-installer@v4.1.4  # v3
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v3
       - name: Download release assets
         env:
           GH_TOKEN: ${{ github.token }}
