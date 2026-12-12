@@ -1,4 +1,0 @@
-{
-  "_doc": "豁免台账：每条必须有 rule/file/owner/reason/expires(YYYY-MM-DD)。过期或字段不全即门红——把'临时放过'变成有主有期的事，而不是 workflow 里的 || true。",
-  "entries": []
-}
