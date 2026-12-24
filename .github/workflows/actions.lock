@@ -9,7 +9,7 @@ workflows:
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
     '.github/workflows/auto-eval.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-        - 'lgd-eval/lgd-gate@1d40b25ac32baf18e70bfe50365b84499a1ee401'
+        - 'lgd-eval/lgd-gate@4c72b2885f6814c1dfd3aa29cad6a009caa9beb2'
     '.github/workflows/codeql.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'github/codeql-action@536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
@@ -69,9 +69,9 @@ dependencies:
         commit: 'sha1-107d1bed955603d0450c957e04541fd3660ec063'
         owner_id: 9919
         repo_id: 259445878
-    'lgd-eval/lgd-gate@1d40b25ac32baf18e70bfe50365b84499a1ee401':
+    'lgd-eval/lgd-gate@4c72b2885f6814c1dfd3aa29cad6a009caa9beb2':
         ref: 'main'
-        commit: 'sha1-1d40b25ac32baf18e70bfe50365b84499a1ee401'
+        commit: 'sha1-4c72b2885f6814c1dfd3aa29cad6a009caa9beb2'
         owner_id: 342496394
         repo_id: 1436123021
         uses:
